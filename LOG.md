@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what I did, and the skills involved.
 
+## 2026-11-26
+
+- Replaced four scheduled AI-agent jobs (twice-daily health check, morning briefing, 15-minute inbox/calendar watch, daily job search) with plain Python scripts, so routine checks cost nothing and the AI budget goes to building. The health check now applies fixed rules to the same read-only snapshot (pool, SMART, scrub age, storage, containers, backups, network devices, new clients) and only alerts when problems change. Email reading moved to read-only IMAP and the calendar to iCal feeds, with no language model in the loop, which also removes the prompt-injection risk from untrusted email. Kept the old jobs paused, not deleted, and dry-ran every replacement first. *Python, cost control, automation, rule-based monitoring, IMAP/iCal, change control*
+
 ## 2026-11-12
 
 - Turned the unattended build loop into a two-agent team: a builder that does one task per run, and a reviewer on a stronger model that reads each commit with fresh eyes, has no edit tools, and sends real problems back (two rounds, then the findings are logged and the build moves on). Tested the pass path with real runs and the reject paths with a stub in place of the AI tool. *Multi-agent design, separation of duties, test doubles, Bash*
