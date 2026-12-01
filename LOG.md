@@ -2,8 +2,14 @@
 
 Newest first. Each entry: what I did, and the skills involved.
 
+## 2026-12-01
+
+- Built a [trading coach bot](projects/trading-coach.md): a market scanner that teaches a breakout strategy with explained practice setups, plus a small real-money test where no order is placed without my approval in its app. Separated the order-placing service from the web app by user so the app can't read broker tokens, kept the app off the internet behind a mesh VPN with HTTPS, and added device pairing, CSRF and CSP protections. Probed each control after deploying. A replay of the last 21 market days showed the strategy losing on large caps, which is the next thing to study. *Python, OAuth/REST, SQLite, systemd hardening, web security, risk controls*
+- Moved the morning briefing and inbox watch to read-only IMAP and calendar feeds with no AI in the loop, and fixed a config parsing bug that came from a password pasted with spaces. *Python, automation, troubleshooting*
+
 ## 2026-11-26
 
+- Hosted an always-on game server for friends on other platforms: a new container running the official Linux dedicated server as an unprivileged user under a hardened systemd unit (read-only system, private tmp, no new privileges), a FIFO console so the world saves on every stop, scheduled saves, and inclusion in the nightly backups. Planned its exposure before opening anything: its own isolated VLAN, a single forwarded TCP port, a deny rule back to the home LAN, and logging on every policy. *Linux, systemd hardening, network segmentation, firewall/NAT design*
 - Replaced four scheduled AI-agent jobs (twice-daily health check, morning briefing, 15-minute inbox/calendar watch, daily job search) with plain Python scripts, so routine checks cost nothing and the AI budget goes to building. The health check now applies fixed rules to the same read-only snapshot (pool, SMART, scrub age, storage, containers, backups, network devices, new clients) and only alerts when problems change. Email reading moved to read-only IMAP and the calendar to iCal feeds, with no language model in the loop, which also removes the prompt-injection risk from untrusted email. Kept the old jobs paused, not deleted, and dry-ran every replacement first. *Python, cost control, automation, rule-based monitoring, IMAP/iCal, change control*
 
 ## 2026-11-12

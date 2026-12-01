@@ -16,11 +16,13 @@ Everything here is written from my own lab notes. Details like addresses, networ
 | Offensive security | Isolated pentest lab with Kali, DVWA and OWASP Juice Shop, with isolation tested | [Pentest lab](projects/pentest-lab.md) |
 | Databases | MariaDB server with role-separated accounts for SQL practice | [SQL lab](projects/sql-lab.md) |
 | Development | Passive domain security scanner for small businesses (prototype) | [Exposure Check](projects/exposure-check.md) |
+| Secure app design | Trading coach bot: human-approved orders, VPN-only app, least-privilege services | [Trading coach bot](projects/trading-coach.md) |
 
 ## Recent activity
 
 See the full [activity log](LOG.md).
 
+- **2026-12-01:** Built a trading coach bot with explained practice setups and human-approved real orders, isolated behind a VPN with least-privilege services.
 - **2026-11-26:** Swapped scheduled AI-agent jobs for plain Python scripts (rule-based health check, IMAP/iCal briefing), cutting routine AI cost to zero.
 - **2026-11-12:** Added an independent AI reviewer to the unattended build loop (builder and reviewer take turns), and shut down unused containers to cut attack surface.
 - **2026-11-12:** Designed Book Watch, a crypto order-book anomaly monitor (alerts only), and set it up for an unattended build.
