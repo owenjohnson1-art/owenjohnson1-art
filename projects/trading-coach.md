@@ -25,4 +25,8 @@ A market-scanning bot with a phone/desktop app, built to teach me day-trading pa
 - **Order safety:** per-trade human approval, a spending ledger, settled-cash and day-trade rule checks, broker-side order preview, and no blind retry if an order call errors (it alerts me to check instead).
 - **Verified:** unpaired requests are refused, forged origins and missing headers are rejected, path traversal fails, the app port is closed on the LAN, and the web user can't read secrets.
 
+## Bug found in the first live days (2026-12-03)
+
+The live bot reported "no setups" two days in a row, while the replay of those same days found four setups a day. Comparing live against replay pointed at the scanner's timing: it checked each 5-minute bar once, 20 seconds after it closed, and only accepted a breakout on that exact bar. I simulated the scan against the real day's data with the feed arriving 0 to 120 seconds late: with even 30 seconds of delay the old logic caught nothing, and a version that rescans every minute and accepts a breakout up to 15 minutes old caught all of them. Deployed the fix with the old version kept for rollback, plus a per-scan record of feed delay so the next live session can confirm it.
+
 *Skills: Python, REST/OAuth, SQLite, systemd hardening, firewalling, web security (CSRF, CSP, session design), PWA, trading-system risk controls*

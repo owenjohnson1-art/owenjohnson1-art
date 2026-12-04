@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what I did, and the skills involved.
 
+## 2026-12-03
+
+- Found why the [trading coach bot](projects/trading-coach.md) sent no setups on its first live days: comparing live results with a replay of the same days, then simulating the scanner with a delayed price feed, showed that its once-per-bar check missed every breakout when data arrived even 30 seconds late. Fixed it to rescan every minute with a freshness window, proved the fix on the same simulation, deployed with a rollback copy, and added scan telemetry to confirm it live. *Debugging, simulation/testing, Python, change control*
+- Replaced "forward every email" in my rule-based inbox watch with a triage rule set: security, money, interview and reply mail is pushed; job-board alerts, ads and bulk mail (detected from list headers and automated sender patterns) are dropped; application receipts and course notices become one line in the morning brief. Tested on three days of real mail before deploying: 101 emails down to 12 pushes, none of them noise. *Python, IMAP, rule design, testing on real data*
+- Ran a read-only security review of an Android handheld over ADB (installed apps and their sources, accessibility and device-admin grants, special app access, proxy/VPN/DNS settings, patch level and verified-boot state), then tuned its emulator configs from backed-up copies. *Android security, ADB, configuration management*
+
 ## 2026-12-01
 
 - Built a [trading coach bot](projects/trading-coach.md): a market scanner that teaches a breakout strategy with explained practice setups, plus a small real-money test where no order is placed without my approval in its app. Separated the order-placing service from the web app by user so the app can't read broker tokens, kept the app off the internet behind a mesh VPN with HTTPS, and added device pairing, CSRF and CSP protections. Probed each control after deploying. A replay of the last 21 market days showed the strategy losing on large caps, which is the next thing to study. *Python, OAuth/REST, SQLite, systemd hardening, web security, risk controls*

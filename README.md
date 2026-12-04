@@ -22,6 +22,7 @@ Everything here is written from my own lab notes. Details like addresses, networ
 
 See the full [activity log](LOG.md).
 
+- **2026-12-03:** Debugged a silent trading-bot scanner by simulating a delayed price feed, and cut inbox alerts from ~30 a day to ~3 with tested triage rules.
 - **2026-12-01:** Built a trading coach bot with explained practice setups and human-approved real orders, isolated behind a VPN with least-privilege services.
 - **2026-11-26:** Swapped scheduled AI-agent jobs for plain Python scripts (rule-based health check, IMAP/iCal briefing), cutting routine AI cost to zero.
 - **2026-11-12:** Added an independent AI reviewer to the unattended build loop (builder and reviewer take turns), and shut down unused containers to cut attack surface.
