@@ -2,6 +2,8 @@
 
 **Status:** running in the homelab since 2026-12-01. I planned it and made every decision; an AI coding assistant wrote most of the code under my review.
 
+Source: [code/trading-coach](../code/trading-coach/)
+
 ## What it is
 
 A market-scanning bot with a phone/desktop app, built to teach me day-trading patterns before I risk real money.

@@ -18,6 +18,10 @@ Everything here is written from my own lab notes. Details like addresses, networ
 | Development | Passive domain security scanner for small businesses (prototype) | [Exposure Check](projects/exposure-check.md) |
 | Secure app design | Trading coach bot: human-approved orders, VPN-only app, least-privilege services | [Trading coach bot](projects/trading-coach.md) |
 
+## Code
+
+Selected source from these projects is in [code/](code/).
+
 ## Recent activity
 
 See the full [activity log](LOG.md).
