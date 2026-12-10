@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what I did, and the skills involved.
 
+## 2026-12-10
+
+- Found the deeper reason the [trading coach bot](projects/trading-coach.md) never proposed a trade, after my 2026-12-03 fix turned out not to be enough. The scan telemetry added then showed all 18 stocks answering without errors but with no price bars for the current day: the live request left out an end date, while the replay sent one. Ran the real bot loop over six past market days with a stubbed broker that blocks orders: the old request found 0 setups, the corrected one found setups on all six days. Also made silent failure visible: a warning when current prices stop arriving, a scorecard that says "couldn't see" instead of "no setups", login reminders at a useful hour, and a content-free backup alert for when the phone is off the VPN. Deployed with a rollback copy; confirmation against the live broker is still to come. *Root-cause analysis, observability, simulation testing, Python, change control*
+
 ## 2026-12-03
 
 - Published sanitized source for two projects under [code/](code/): the trading coach bot (strategy, replay, scanner/order loop, broker client) and the rule-based inbox triage. Reviewed every file for secrets and personal details first and left out the parts that describe the live app's authentication. *Python, secure publishing, code review*

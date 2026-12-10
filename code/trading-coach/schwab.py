@@ -6,6 +6,7 @@ Never prints keys or tokens.
 """
 import base64
 import fcntl
+import gzip
 import json
 import os
 import time
@@ -30,6 +31,16 @@ class SchwabError(Exception):
         self.status = status
 
 
+def _error_text(e):
+    """The body of a failed reply as text (Schwab gzips some errors)."""
+    raw = e.read()
+    try:
+        raw = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
+    except (OSError, EOFError):
+        pass
+    return raw.decode(errors="replace")
+
+
 def _keys():
     """Loads the app key and secret."""
     env = read_env(SECRET / "schwab.env")
@@ -47,7 +58,7 @@ def _token_call(form):
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.loads(r.read())
     except urllib.error.HTTPError as e:
-        raise SchwabError(e.code, e.read().decode(errors="replace")) from None
+        raise SchwabError(e.code, _error_text(e)) from None
     except OSError as e:
         raise SchwabError(0, str(e)) from None
 
@@ -118,7 +129,7 @@ def call(method, path, body=None, params=None):
             raw = r.read()
             return (json.loads(raw) if raw.strip() else None), dict(r.headers)
     except urllib.error.HTTPError as e:
-        raise SchwabError(e.code, e.read().decode(errors="replace")) from None
+        raise SchwabError(e.code, _error_text(e)) from None
     except OSError as e:
         raise SchwabError(0, str(e)) from None
 
@@ -136,14 +147,15 @@ def quotes(symbols):
 
 
 def candles_5min(symbol, start_ms=None):
-    """Regular-hours 5-minute candles (oldest first): dicts with open/high/low/close/volume/datetime(ms)."""
+    """Regular-hours 5-minute candles (oldest first): dicts with open/high/low/close/volume/datetime(ms).
+
+    Always sends an explicit endDate of now. Without one, Schwab seems to stop at the previous day's close: the
+    live scan got no bars for today on 12-08, with no errors. Default: 15 days back.
+    """
+    now = time.time()
     params = {"symbol": symbol, "periodType": "day", "frequencyType": "minute", "frequency": 5,
-              "needExtendedHoursData": "false"}
-    if start_ms:
-        params["startDate"] = int(start_ms)
-        params["endDate"] = int(time.time() * 1000)
-    else:
-        params["period"] = 10
+              "needExtendedHoursData": "false", "startDate": int(start_ms or (now - 15 * 86400) * 1000),
+              "endDate": int(now * 1000)}
     data, _ = call("GET", "/marketdata/v1/pricehistory", params=params)
     return (data or {}).get("candles", [])
 

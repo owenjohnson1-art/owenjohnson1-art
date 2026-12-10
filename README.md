@@ -26,6 +26,7 @@ Selected source from these projects is in [code/](code/).
 
 See the full [activity log](LOG.md).
 
+- **2026-12-10:** Traced a trading bot's missing alerts to a price request that never included the current day, and made it report when it can't see data.
 - **2026-12-03:** Debugged a silent trading-bot scanner by simulating a delayed price feed, and cut inbox alerts from ~30 a day to ~3 with tested triage rules.
 - **2026-12-01:** Built a trading coach bot with explained practice setups and human-approved real orders, isolated behind a VPN with least-privilege services.
 - **2026-11-26:** Swapped scheduled AI-agent jobs for plain Python scripts (rule-based health check, IMAP/iCal briefing), cutting routine AI cost to zero.

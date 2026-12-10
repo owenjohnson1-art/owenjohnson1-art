@@ -31,4 +31,12 @@ A market-scanning bot with a phone/desktop app, built to teach me day-trading pa
 
 The live bot reported "no setups" two days in a row, while the replay of those same days found four setups a day. Comparing live against replay pointed at the scanner's timing: it checked each 5-minute bar once, 20 seconds after it closed, and only accepted a breakout on that exact bar. I simulated the scan against the real day's data with the feed arriving 0 to 120 seconds late: with even 30 seconds of delay the old logic caught nothing, and a version that rescans every minute and accepts a breakout up to 15 minutes old caught all of them. Deployed the fix with the old version kept for rollback, plus a per-scan record of feed delay so the next live session can confirm it.
 
+## The real cause (2026-12-10)
+
+That fix was not enough: the bot still proposed nothing for three more market days. The per-scan record it added gave the answer. Every stock was answering without an error, but none had a price bar for the current day. The live request asked for "the last 10 days" with no end date, which appears to stop at the previous close, while the replay sent explicit dates and so always worked.
+
+I ran the real bot loop over six past market days against a stubbed broker that refuses orders. The old request found nothing on any day; the corrected one found setups on all six. The same test covers a dead price feed and an expired login. The bot now warns me when it can't see current prices, and its daily scorecard no longer calls a blind day a quiet one. Confirmation against the live broker is still to come.
+
+Lesson: my first simulation proved that late data *could* cause the symptom, not that it *did*. A bot that finds nothing must also report whether it could see anything.
+
 *Skills: Python, REST/OAuth, SQLite, systemd hardening, firewalling, web security (CSRF, CSP, session design), PWA, trading-system risk controls*

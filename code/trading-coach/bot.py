@@ -19,6 +19,8 @@ ACTIVE = ("approved", "placing", "working", "open", "exiting", "check")
 WORKING_TIMEOUT = 10 * 60   # an unfilled entry is cancelled after 10 minutes
 SCAN_EVERY = 60             # scan once a minute: Schwab's newest bar can arrive a minute or two late
 STALE_LIMIT = 15 * 60       # a breakout older than this is too late to act on
+BLIND_AFTER = 20            # this many scans in a row without current prices: tell the user
+REMIND_HOUR = 8             # login reminders wait until 8:00 New York time (6:00 Mountain), not midnight
 
 
 class Bot:
@@ -78,13 +80,14 @@ class Bot:
         """One pass of the loop (every few seconds)."""
         kv_set(self.db, "heartbeat", time.time())
         left = schwab.login_days_left()
+        awake = now_et().hour >= REMIND_HOUR
         if left is None or left <= 0:
             self.set_status("login", "Schwab login needed: run `coach login`.")
-            if left is not None and self.once(f"loginpush:{today_et()}"):
+            if left is not None and awake and self.once(f"loginpush:{today_et()}"):
                 push("Coach needs a Schwab login", "His 7-day login ran out. Run: coach login",
                      priority=4, tags=["warning"], click=self.app_link())
             return
-        if left < 1.2 and kv_get(self.db, "login_reminded") != today_et():
+        if left < 2 and awake and kv_get(self.db, "login_reminded") != today_et():
             push("Coach: Schwab login expires soon",
                  f"About {left * 24:.0f} hours left. Run `coach login` on the server.",
                  priority=4, tags=["key"], click=self.app_link())
@@ -197,6 +200,24 @@ class Bot:
                 self.new_real(day, sym, s)
         kv_set(self.db, "last_scan", {"ts": time.time(), "checked": checked, "signals": signals,
                                       "errors": errors, "newest_bar": newest / 1000 if newest else None})
+        if checked or errors:
+            self.watch_sight(day, newest >= fresh_from)
+
+    def watch_sight(self, day, sees):
+        """Counts scans with and without current prices, and warns once a day when Coach is blind."""
+        s = kv_get(self.db, "sight") or {}
+        if s.get("day") != day:
+            s = {"day": day, "good": 0, "bad": 0, "bad_run": 0, "warned": False}
+        s["good" if sees else "bad"] += 1
+        s["bad_run"] = 0 if sees else s["bad_run"] + 1
+        if s["bad_run"] >= BLIND_AFTER and not s["warned"]:
+            log_event(self.db, "error", "No current prices from Schwab, so no setups can be found.")
+            s["warned"] = True  # set first: a failed push must not repeat every minute
+            push("Coach can't see today's prices",
+                 f"Schwab hasn't sent current prices for {s['bad_run']} scans in a row, so he can't "
+                 "find setups. This is a fault, not a quiet day.",
+                 priority=4, tags=["warning"], click=self.app_link())
+        kv_set(self.db, "sight", s)
 
     def exists(self, day, sym, lane):
         """True if this stock already had a setup today in this lane."""
@@ -461,7 +482,11 @@ class Bot:
         equity, realized = self.coach_money()
         summary = {"day": day, "paper": paper, "real": real, "equity": equity, "realized": realized,
                    "budget": kv_get(self.db, "budget")}
-        text = lesson.write(summary)
+        sight = kv_get(self.db, "sight") or {}
+        good = sight.get("good", 0) if sight.get("day") == day else 0
+        bad = sight.get("bad", 0) if sight.get("day") == day else 0
+        summary["blind"] = good <= bad
+        text = lesson.BLIND if summary["blind"] and not paper and not real else lesson.write(summary)
         self.db.execute("INSERT OR REPLACE INTO days(day, summary, lesson) VALUES(?,?,?)",
                         (day, json.dumps(summary), text))
         wins = sum(1 for p in paper if p["r"] > 0)

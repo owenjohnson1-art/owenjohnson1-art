@@ -96,9 +96,29 @@ def today_et():
     return now_et().strftime("%Y-%m-%d")
 
 
+def nudge(env):
+    """Content-free notice through public ntfy.sh, which reaches the phone when it can't reach home.
+
+    Says only that Coach needs attention: no stock, price, amount or address ever leaves the house.
+    """
+    if not env.get("NTFY_PUBLIC_URL"):
+        return
+    req = urllib.request.Request(env["NTFY_PUBLIC_URL"], data=b"Turn on Tailscale and open the Coach app.",
+                                 headers={"Title": "Coach needs you", "Priority": "4", "Tags": "bell"})
+    try:
+        urllib.request.urlopen(req, timeout=15).close()
+    except OSError:
+        pass
+
+
 def push(title, message, priority=3, tags=None, click=None):
-    """Sends a phone notification through the self-hosted ntfy (topic coach). Returns True on success."""
+    """Sends a phone notification through the self-hosted ntfy (topic coach). Returns True on success.
+
+    Priority 4 and up (things the user must act on) also sends the content-free nudge.
+    """
     env = read_env(SECRET / "ntfy.env")
+    if priority >= 4:
+        nudge(env)
     body = {"topic": env["NTFY_TOPIC"], "title": title[:250], "message": message[:3500], "priority": priority}
     if tags:
         body["tags"] = tags
