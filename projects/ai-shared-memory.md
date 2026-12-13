@@ -10,7 +10,7 @@ I use one AI assistant for hands-on work on my machines and another for brainsto
 
 - **Shared store:** a single SQLite table (`entries`: time, author, kind, project, text, status). Kinds are decision, task, note, idea and question.
 - **One small CLI** (Python, standard library only) that both assistants and I use: add, list, search, mark done, and per-project counts. Keeping to one entry point means the rules apply to everyone who writes.
-- **Input filter (DLP):** before anything is stored, the CLI refuses IPv4 addresses, MAC addresses, `password=`/`token:`-style text and common API-key shapes.
+- **Input filter (DLP):** before anything is stored, the CLI refuses IPv4 addresses, MAC addresses, text that assigns a credential value, and common API-key shapes.
 - **Least privilege:** the second assistant trusts only the shared folder, not my user profile. The folder sits outside cloud sync, because sync tools can corrupt a live SQLite file. A written role file tells it what it is for and what it must never store.
 
 ## Testing
