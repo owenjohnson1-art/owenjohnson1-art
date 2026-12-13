@@ -49,8 +49,20 @@ I asked for richer animation and real footage. The agent added:
 
 Benchmarks showed cinematic 3D was far too slow on the server's CPU, so I decided to render a reusable library of shots once on a laptop GPU and keep the server for compositing. The agent wrote each shot as a headless Blender Python script (Cycles with OptiX and denoising). The first shot is a 10-second orbit of Venus with a volumetric atmosphere whose density fades with altitude, a separately drifting upper cloud deck, and a slow camera push-in. I reviewed preview stills over two rounds (lighting, a hard atmosphere edge, texture resolution) before approving the full render: 300 frames at about 19 s each, encoded to H.264 on the server.
 
+## Fast clip cutter (2026-12-12)
+
+The full render pipeline was too slow to iterate on (hours per change), so I scoped a second, much simpler tool: turn a long talking video into vertical, captioned clip drafts in minutes, for a person to review and finish by hand. The agent built it to my spec.
+
+1. **Transcribe:** faster-whisper on the CPU with word timings (44 minutes of speech in about 12 minutes).
+2. **Pick moments:** a low-cost LLM API reads the timestamped transcript and returns candidate clips as JSON (start, end, an accurate hook line, and why it works). The prompt forbids invented or exaggerated hooks, and the tool can take a hand-written picks file instead, so the model is optional.
+3. **Cut:** removes pauses between words using the word timings, and builds one FFmpeg filter graph per clip.
+4. **Reframe:** crops 16:9 to 9:16 around the speaker, using OpenCV face detection sampled across the clip (median position, falling back to centre when no face is found).
+5. **Captions:** word-by-word captions and a hook banner as an ASS subtitle file, burned in by FFmpeg, plus a review sheet listing each clip's timing, hook and transcript.
+
+Tested on public-domain NASA interview footage: 10 clips rendered in about 2.5 minutes. The first test showed a fixed centre crop cutting the speaker in half; face-based cropping fixed it on every clip. Output is drafts only, with no automatic posting.
+
 ## Status
 
 The template is tested end to end with a synthetic voice and placeholder face cam. Next: record the first real narration.
 
-*Stack: Linux containers, FFmpeg, Python, faster-whisper, TypeScript/React (Remotion), Docker Compose.*
+*Stack: Linux containers, FFmpeg, Python, faster-whisper, OpenCV, TypeScript/React (Remotion), Docker Compose.*

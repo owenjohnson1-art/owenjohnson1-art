@@ -26,7 +26,7 @@ Selected source from these projects is in [code/](code/).
 
 See the full [activity log](LOG.md).
 
-- **2026-12-12:** Linked two AI assistants through a shared SQLite memory with a filter that blocks secrets and network details before they are stored.
+- **2026-12-12:** Linked two AI assistants through a shared SQLite memory with a secrets filter, and built a clip cutter that turns a 44-minute video into 10 face-tracked vertical clips in about 2.5 minutes.
 - **2026-12-10:** Traced a trading bot's missing alerts to a price request that never included the current day, and made it report when it can't see data.
 - **2026-12-03:** Debugged a silent trading-bot scanner by simulating a delayed price feed, and cut inbox alerts from ~30 a day to ~3 with tested triage rules.
 - **2026-12-01:** Built a trading coach bot with explained practice setups and human-approved real orders, isolated behind a VPN with least-privilege services.
