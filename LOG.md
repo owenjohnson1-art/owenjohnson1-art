@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what I did, and the skills involved.
 
+## 2026-12-12
+
+- Linked two AI assistants through a [shared memory database](projects/ai-shared-memory.md), so planning done in one is visible to the other and paid tokens go to building: a SQLite table of decisions, tasks and ideas with a small Python CLI that both use, plus an input filter that refuses IP addresses, MAC addresses and key/password patterns before anything is stored. Gave the second assistant a written role and rules, and limited its trust to one folder kept out of cloud sync. Tested both directions: the filter blocked planted secrets, and the second assistant read the shared history and added an entry of its own. *Python, SQLite, data-loss prevention, least privilege, workflow design*
+- Tuned a multi-monitor setup: read each display's EDID to find a projector's true native resolution (1080p behind its "4K" label), set full-range RGB output, and enabled GPU scheduling and windowed-game optimizations. *Windows administration, display/EDID troubleshooting*
+
 ## 2026-12-10
 
 - Found the deeper reason the [trading coach bot](projects/trading-coach.md) never proposed a trade, after my 2026-12-03 fix turned out not to be enough. The scan telemetry added then showed all 18 stocks answering without errors but with no price bars for the current day: the live request left out an end date, while the replay sent one. Ran the real bot loop over six past market days with a stubbed broker that blocks orders: the old request found 0 setups, the corrected one found setups on all six days. Also made silent failure visible: a warning when current prices stop arriving, a scorecard that says "couldn't see" instead of "no setups", login reminders at a useful hour, and a content-free backup alert for when the phone is off the VPN. Deployed with a rollback copy; confirmation against the live broker is still to come. *Root-cause analysis, observability, simulation testing, Python, change control*
